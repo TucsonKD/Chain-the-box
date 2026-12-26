@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chain the box</title>
 <meta name="claude:search" content="A cozy pixel-art dice game based on Shut the Box. Roll, add up the dice, shut tiles 1 to 12, and chain as many boxes as you can. Includes unlockable dice and box styles and soft generated music.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DotGothic16&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3e3d3;--card:#fff6ea;--ink:#4a3440;--soft:#8a6f7a;--accent:#e8a0a0;--sage:#b9d3b0;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a2d3a;--card:#4a3a49;--ink:#fbeee0;--soft:#cdb6bd;--accent:#b96f7c;--sage:#617d5f;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#3a2d3a;--card:#4a3a49;--ink:#fbeee0;--soft:#cdb6bd;--accent:#b96f7c;--sage:#617d5f;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Silkscreen,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Silkscreen,DotGothic16,monospace}
 main{max-width:640px;margin:auto;padding:20px 14px;text-align:center}
 h1{font-size:clamp(34px,11vw,62px);line-height:1.05;margin:28px 0;text-shadow:4px 4px 0 var(--accent)}
 h2{margin:8px 0 18px}
@@ -20,6 +20,7 @@ button:active:enabled{transform:translateY(4px);box-shadow:none}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px dashed var(--accent);outline-offset:4px}
 button.on{background:var(--sage)}
+.lang{display:flex;justify-content:space-between;align-items:center;gap:8px}
 button.big{font-size:22px;font-weight:700;padding:16px 36px;width:min(100%,320px)}
 .col{display:flex;flex-direction:column;gap:14px;max-width:300px;margin:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
@@ -54,8 +55,13 @@ p{color:var(--soft)}
 <body>
 <main id="app"></main>
 <script>
-const LANG={en:{title:"Chain the box",play:"New run",cont:"Continue",styles:"Styles",options:"Options",records:"Best scores",help:"How to play",back:"Back",menu:"Menu",roll:"Roll dice",one:"1 🎲",two:"2 🎲",shut:"Shut tiles",clear:"Clear",box:"Box",score:"Run score",current:"This box",rollHint:"Roll to begin your turn.",pickHint:"Pick tiles that add up to {n}. Selected: {s}",rolling:"Rolling…",chained:"Box chained!",over:"Run over",closed:"Boxes chained",final:"Final score",unlocked:"Styles unlocked",none:"None this time",again:"Play again",music:"Music volume",sfx:"Effects volume",best:"Highest score",boxes:"boxes",most:"Most boxes in one run",use:"Use",using:"In use",locked:"Chain {n} box(es) to unlock",die:"Die showing {n}",rules:["Roll, then shut open tiles that add up to your result.","With 2 dice, your result is the sum of both.","One die is allowed once 7, 8 and 9 are shut.","Shut all 12 tiles to chain a new box.","The run ends when no result can be covered."],names:{classic:"Classic",xmas:"Christmas",halloween:"Halloween",rainbow:"Rainbow",pop:"Pop",design:"Design"}}};
-const T=LANG.en;
+const LANG={en:{language:"Language",langName:"English",title:"Chain the box",play:"New run",cont:"Continue",styles:"Styles",options:"Options",records:"Best scores",help:"How to play",back:"Back",menu:"Menu",roll:"Roll dice",one:"1 🎲",two:"2 🎲",shut:"Shut tiles",clear:"Clear",box:"Box",score:"Run score",current:"This box",rollHint:"Roll to begin your turn.",pickHint:"Pick tiles that add up to {n}. Selected: {s}",rolling:"Rolling…",chained:"Box chained!",over:"Run over",closed:"Boxes chained",final:"Final score",unlocked:"Styles unlocked",none:"None this time",again:"Play again",music:"Music volume",sfx:"Effects volume",best:"Highest score",boxes:"boxes",most:"Most boxes in one run",use:"Use",using:"In use",locked:"Chain {n} box(es) to unlock",die:"Die showing {n}",rules:["Roll, then shut open tiles that add up to your result.","With 2 dice, your result is the sum of both.","One die is allowed once 7, 8 and 9 are shut.","Shut all 12 tiles to chain a new box.","The run ends when no result can be covered."],names:{classic:"Classic",xmas:"Christmas",halloween:"Halloween",rainbow:"Rainbow",pop:"Pop",design:"Design"}},
+es:{language:"Idioma",langName:"Español",title:"Chain the box",play:"Nueva partida",cont:"Continuar",styles:"Estilos",options:"Opciones",records:"Récords",help:"Cómo jugar",back:"Volver",menu:"Menú",roll:"Tirar dados",one:"1 🎲",two:"2 🎲",shut:"Bajar fichas",clear:"Limpiar",box:"Caja",score:"Puntaje de la partida",current:"Esta caja",rollHint:"Tirá para empezar tu turno.",pickHint:"Elegí fichas que sumen {n}. Seleccionado: {s}",rolling:"Tirando…",chained:"¡Caja encadenada!",over:"Fin de la partida",closed:"Cajas encadenadas",final:"Puntaje final",unlocked:"Estilos desbloqueados",none:"Ninguno esta vez",again:"Jugar de nuevo",music:"Volumen de música",sfx:"Volumen de efectos",best:"Puntaje más alto",boxes:"cajas",most:"Máximo de cajas en una partida",use:"Usar",using:"En uso",locked:"Encadená {n} caja(s) para desbloquear",die:"Dado con {n}",rules:["Tirá y bajá fichas abiertas que sumen tu resultado.","Con 2 dados, el resultado es la suma de ambos.","Podés tirar un solo dado cuando 7, 8 y 9 están bajas.","Bajá las 12 fichas para encadenar una nueva caja.","La partida termina cuando no podés cubrir el resultado."],names:{classic:"Clásico",xmas:"Navidad",halloween:"Halloween",rainbow:"Arcoíris",pop:"Pop",design:"Design"}},
+ja:{language:"言語",langName:"日本語",title:"Chain the box",play:"新しいゲーム",cont:"続ける",styles:"スタイル",options:"設定",records:"最高記録",help:"遊び方",back:"戻る",menu:"メニュー",roll:"サイコロを振る",one:"1 🎲",two:"2 🎲",shut:"札を倒す",clear:"選び直す",box:"ボックス",score:"合計スコア",current:"このボックス",rollHint:"サイコロを振ってください。",pickHint:"合計が{n}になる札を選んでください。選択中：{s}",rolling:"振っています…",chained:"ボックス達成！",over:"ゲーム終了",closed:"達成したボックス",final:"最終スコア",unlocked:"解放したスタイル",none:"今回はなし",again:"もう一度遊ぶ",music:"音楽の音量",sfx:"効果音の音量",best:"最高スコア",boxes:"ボックス",most:"1回の最多ボックス数",use:"使う",using:"使用中",locked:"{n}ボックス連続で解放",die:"サイコロの目：{n}",rules:["サイコロを振り、出た数になるように札を倒します。","サイコロ2個の場合は、合計が出た数になります。","7、8、9を倒すと、サイコロ1個で振れます。","12枚すべて倒すと、次のボックスに進みます。","出た数を作れなくなると終了です。"],names:{classic:"クラシック",xmas:"クリスマス",halloween:"ハロウィン",rainbow:"レインボー",pop:"ポップ",design:"デザイン"}},
+pt:{language:"Idioma",langName:"Português",title:"Chain the box",play:"Nova partida",cont:"Continuar",styles:"Estilos",options:"Opções",records:"Recordes",help:"Como jogar",back:"Voltar",menu:"Menu",roll:"Jogar dados",one:"1 🎲",two:"2 🎲",shut:"Baixar peças",clear:"Limpar",box:"Caixa",score:"Pontuação da partida",current:"Esta caixa",rollHint:"Jogue os dados para começar.",pickHint:"Escolha peças que somem {n}. Selecionado: {s}",rolling:"Rolando…",chained:"Caixa encadeada!",over:"Fim da partida",closed:"Caixas encadeadas",final:"Pontuação final",unlocked:"Estilos desbloqueados",none:"Nenhum desta vez",again:"Jogar de novo",music:"Volume da música",sfx:"Volume dos efeitos",best:"Maior pontuação",boxes:"caixas",most:"Máximo de caixas em uma partida",use:"Usar",using:"Em uso",locked:"Encadeie {n} caixa(s) para desbloquear",die:"Dado mostrando {n}",rules:["Jogue e baixe peças abertas que somem o seu resultado.","Com 2 dados, o resultado é a soma dos dois.","Você pode usar um só dado quando 7, 8 e 9 estiverem baixadas.","Baixe as 12 peças para encadear uma nova caixa.","A partida termina quando não der para cobrir o resultado."],names:{classic:"Clássico",xmas:"Natal",halloween:"Halloween",rainbow:"Arco-íris",pop:"Pop",design:"Design"}},
+it:{language:"Lingua",langName:"Italiano",title:"Chain the box",play:"Nuova partita",cont:"Continua",styles:"Stili",options:"Opzioni",records:"Record",help:"Come si gioca",back:"Indietro",menu:"Menu",roll:"Lancia i dadi",one:"1 🎲",two:"2 🎲",shut:"Abbassa tessere",clear:"Annulla",box:"Scatola",score:"Punteggio della partita",current:"Questa scatola",rollHint:"Lancia i dadi per iniziare.",pickHint:"Scegli tessere con somma {n}. Selezionato: {s}",rolling:"Lancio in corso…",chained:"Scatola concatenata!",over:"Partita finita",closed:"Scatole concatenate",final:"Punteggio finale",unlocked:"Stili sbloccati",none:"Nessuno stavolta",again:"Gioca ancora",music:"Volume musica",sfx:"Volume effetti",best:"Punteggio migliore",boxes:"scatole",most:"Più scatole in una partita",use:"Usa",using:"In uso",locked:"Concatena {n} scatola/e per sbloccare",die:"Dado con {n}",rules:["Lancia e abbassa tessere aperte che sommate diano il risultato.","Con 2 dadi, il risultato è la loro somma.","Puoi usare un solo dado quando 7, 8 e 9 sono abbassate.","Abbassa tutte le 12 tessere per concatenare una nuova scatola.","La partita finisce quando non puoi coprire il risultato."],names:{classic:"Classico",xmas:"Natale",halloween:"Halloween",rainbow:"Arcobaleno",pop:"Pop",design:"Design"}},
+de:{language:"Sprache",langName:"Deutsch",title:"Chain the box",play:"Neues Spiel",cont:"Weiter",styles:"Stile",options:"Optionen",records:"Rekorde",help:"Spielanleitung",back:"Zurück",menu:"Menü",roll:"Würfeln",one:"1 🎲",two:"2 🎲",shut:"Klappen schließen",clear:"Auswahl löschen",box:"Box",score:"Punktzahl der Runde",current:"Diese Box",rollHint:"Würfle, um zu beginnen.",pickHint:"Wähle Klappen mit der Summe {n}. Ausgewählt: {s}",rolling:"Würfelt…",chained:"Box geschafft!",over:"Spiel vorbei",closed:"Geschaffte Boxen",final:"Endpunktzahl",unlocked:"Freigeschaltete Stile",none:"Diesmal keine",again:"Nochmal spielen",music:"Musiklautstärke",sfx:"Effektlautstärke",best:"Höchste Punktzahl",boxes:"Boxen",most:"Meiste Boxen in einer Runde",use:"Nutzen",using:"Aktiv",locked:"Schaffe {n} Box(en) zum Freischalten",die:"Würfel zeigt {n}",rules:["Würfle und schließe offene Klappen, deren Summe dem Ergebnis entspricht.","Bei 2 Würfeln zählt die Summe beider.","Ein Würfel ist erlaubt, sobald 7, 8 und 9 geschlossen sind.","Schließe alle 12 Klappen, um eine neue Box zu beginnen.","Das Spiel endet, wenn kein Ergebnis mehr abgedeckt werden kann."],names:{classic:"Klassisch",xmas:"Weihnachten",halloween:"Halloween",rainbow:"Regenbogen",pop:"Pop",design:"Design"}}};
+let T;
 const RB="linear-gradient(135deg,#f2a7a7,#f6c99a,#f6e7a1,#b9dcae,#a9cdea,#c9b3e6)";
 const HUES=[0,30,55,100,150,180,205,230,260,285,315,340];
 const THEMES={
@@ -65,9 +71,11 @@ halloween:{need:0,die:"#a98bd0",pip:"#2b2326",frame:"#5b3c35",felt:"#e99a58",til
 rainbow:{need:1,die:RB,pip:"#2b2326",frame:"linear-gradient(120deg,#8f99a6,#e8edf2,#9aa3b1,#d5dbe3)",felt:RB,tile:"",num:"#2b2326"},
 pop:{need:3,die:"#dc5fa8",pip:"#2b2326",frame:"linear-gradient(135deg,#c9a7ee,#f4a8d0,#a9d8ee)",felt:"#f8e58c",tile:"#5d3b64",num:"#72eef0"},
 design:{need:5,die:"#7d8450",pip:"#fff",frame:"#c39a6b",felt:"#f4e9d2",tile:"#fffaf0",num:"#666d38"}};
-let save={best:0,bestBoxes:0,maxBoxes:0,unlocked:[],theme:"classic",music:40,sfx:60};
+let save={best:0,bestBoxes:0,maxBoxes:0,unlocked:[],theme:"classic",lang:"en",music:40,sfx:60};
 try{Object.assign(save,JSON.parse(localStorage.getItem("ctb"))||{})}catch(e){}
 const store=()=>{try{localStorage.setItem("ctb",JSON.stringify(save))}catch(e){}};
+const setLang=()=>{if(!LANG[save.lang])save.lang="en";T=LANG[save.lang];document.documentElement.lang=save.lang};
+setLang();
 
 /* Audio: add a URL (or data URI) to FILES to replace a synth sound */
 const Sound={FILES:{},ctx:null,
@@ -133,7 +141,7 @@ menu:()=>`<h1>${T.title}</h1><div class="row" style="${vars(save.theme)};margin-
 game,
 styles:()=>page(T.styles,`<div class="sw">${Object.entries(THEMES).map(([k,t])=>{const ok=!t.need||save.unlocked.includes(k);return`<div class="card">${T.names[k]}<div style="${vars(k)}"><div class="box"><div class="felt">${die(5)}<span class="chip" ${hue(k,7)}>7</span></div></div></div>${ok?btn(save.theme===k?T.using:T.use,"th:"+k,save.theme===k):`<p>${T.locked.replace("{n}",t.need)}</p>`}</div>`}).join("")}</div>`),
 records:()=>page(T.records,`<div class="card">${T.best}<h2>${save.best}</h2>${save.bestBoxes} ${T.boxes}</div><div class="card">${T.most}<h2>${save.maxBoxes}</h2></div>`),
-options:()=>page(T.options,["music","sfx"].map(k=>`<div class="card"><label>${T[k]}<input type="range" min="0" max="100" value="${save[k]}" data-v="${k}"></label></div>`).join("")+`<div class="row">${btn(T.styles,"go:styles")}${btn(T.records,"go:records")}</div>`),
+options:()=>page(T.options,`<div class="card lang">${btn("‹","lang:-1")}<span>${T.language}: ${T.langName}</span>${btn("›","lang:1")}</div>`+["music","sfx"].map(k=>`<div class="card"><label>${T[k]}<input type="range" min="0" max="100" value="${save[k]}" data-v="${k}"></label></div>`).join("")+`<div class="row">${btn(T.styles,"go:styles")}${btn(T.records,"go:records")}</div>`),
 help:()=>page(T.help,T.rules.map(x=>`<div class="card">${x}</div>`).join(""))};
 function render(){app.innerHTML=views[screen]()}
 
@@ -147,6 +155,7 @@ app.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;Sound.init();c
  if(a==="d"){r.count=+v;r.dice=r.dice.length===+v?r.dice:Array(+v).fill(1)}
  if(a==="t"){const n=+v;r.sel=r.sel.includes(n)?r.sel.filter(x=>x!==n):[...r.sel,n];Sound.play("tile")}
  if(a==="th"){save.theme=v;store()}
+ if(a==="lang"){const k=Object.keys(LANG);save.lang=k[(k.indexOf(save.lang)+Number(v)+k.length)%k.length];setLang();store()}
  render()};
 app.oninput=e=>{const k=e.target.dataset.v;if(k){Sound.init();save[k]=+e.target.value;Sound.volume();store()}};
 app.onchange=e=>{if(e.target.dataset.v==="sfx")Sound.play("tile")};
