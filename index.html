@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chain the box</title>
+<meta name="claude:search" content="A cozy pixel-art dice game based on Shut the Box. Roll, add up the dice, shut tiles 1 to 12, and chain as many boxes as you can. Includes unlockable dice and box styles and soft generated music.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3e3d3;--card:#fff6ea;--ink:#4a3440;--soft:#8a6f7a;--accent:#e8a0a0;--sage:#b9d3b0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3a2d3a;--card:#4a3a49;--ink:#fbeee0;--soft:#cdb6bd;--accent:#b96f7c;--sage:#617d5f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#3a2d3a;--card:#4a3a49;--ink:#fbeee0;--soft:#cdb6bd;--accent:#b96f7c;--sage:#617d5f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Silkscreen,monospace}
+main{max-width:640px;margin:auto;padding:20px 14px;text-align:center}
+h1{font-size:clamp(34px,11vw,62px);line-height:1.05;margin:28px 0;text-shadow:4px 4px 0 var(--accent)}
+h2{margin:8px 0 18px}
+button{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:10px 14px;cursor:pointer}
+button:active:enabled{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px dashed var(--accent);outline-offset:4px}
+button.on{background:var(--sage)}
+button.big{font-size:22px;font-weight:700;padding:16px 36px;width:min(100%,320px)}
+.col{display:flex;flex-direction:column;gap:14px;max-width:300px;margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.bar{display:flex;justify-content:space-between;align-items:start;text-align:left}
+.score{text-align:right;font-size:28px;font-weight:700}
+.score small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.box{background:var(--frame);border:4px solid #3d2a2a;box-shadow:inset 0 0 0 4px #fff4,0 8px 0 #0003;padding:14px;margin:18px 0}
+.felt{background:var(--felt);box-shadow:inset 0 6px 0 #0003;padding:12px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tile{padding:18px 0;background:var(--tile);color:var(--num);font-weight:700;border-color:#3d2a2a;box-shadow:0 5px 0 #0004}
+.tile.sel{transform:translateY(-7px);outline:4px solid #fff;box-shadow:0 11px 0 #0004}
+.tile.shut{opacity:.25;transform:scaleY(.45);box-shadow:none}
+.tile:disabled:not(.shut){opacity:1}
+.dice{display:flex;gap:22px;justify-content:center;align-items:center;min-height:100px}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:5px;width:70px;height:70px;padding:9px;background:var(--die);border:4px solid #3d2a2a;box-shadow:inset -6px -6px 0 #0002,0 5px 0 #0003}
+.die i.p{background:var(--pip)}
+.rolling .die{animation:shake .25s steps(3) infinite}
+@keyframes shake{33%{transform:translate(-5px,3px) rotate(-12deg)}66%{transform:translate(5px,-4px) rotate(12deg)}}
+.card{background:var(--card);border:3px solid var(--ink);padding:14px;margin:12px 0}
+.over{position:fixed;inset:0;background:#2b1d28bb;display:grid;place-items:center;padding:16px;overflow:auto}
+.over .card{width:min(100%,380px)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.sw .box{margin:8px 0;padding:8px}
+.sw .felt{display:flex;gap:8px;justify-content:center;align-items:center}
+.sw .die{width:46px;height:46px;padding:5px;gap:3px}
+.chip{background:var(--tile);color:var(--num);padding:8px}
+p{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const LANG={en:{title:"Chain the box",play:"New run",cont:"Continue",styles:"Styles",options:"Options",records:"Best scores",help:"How to play",back:"Back",menu:"Menu",roll:"Roll dice",one:"1 die",two:"2 dice",shut:"Shut tiles",clear:"Clear",box:"Box",score:"Run score",current:"This box",rollHint:"Roll to begin your turn.",pickHint:"Pick tiles that add up to {n}. Selected: {s}",rolling:"Rolling…",chained:"Box chained!",over:"Run over",closed:"Boxes chained",final:"Final score",unlocked:"Styles unlocked",none:"None this time",again:"Play again",music:"Music volume",sfx:"Effects volume",best:"Highest score",boxes:"boxes",most:"Most boxes in one run",use:"Use",using:"In use",locked:"Chain {n} box(es) to unlock",die:"Die showing {n}",rules:["Roll, then shut open tiles that add up to your result.","With 2 dice, your result is the sum of both.","One die is allowed once 7, 8 and 9 are shut.","Shut all 12 tiles to chain a new box.","The run ends when no result can be covered."],names:{classic:"Classic",xmas:"Christmas",halloween:"Halloween",rainbow:"Rainbow",pop:"Pop",design:"Design"}}};
+const T=LANG.en;
+const RB="linear-gradient(135deg,#f2a7a7,#f6c99a,#f6e7a1,#b9dcae,#a9cdea,#c9b3e6)";
+const HUES=[0,30,55,100,150,180,205,230,260,285,315,340];
+const THEMES={
+classic:{need:0,die:"#fffaf0",pip:"#2b2326",frame:"#a86b43",felt:"#352c30",tile:"#6f4636",num:"#fff"},
+xmas:{need:0,die:"#c9535a",pip:"#fff",frame:"#dbb27a",felt:"#4f7d61",tile:"#8a5f3c",num:"#fff"},
+halloween:{need:0,die:"#a98bd0",pip:"#2b2326",frame:"#5b3c35",felt:"#e99a58",tile:"#f7c48d",num:"#1f1718"},
+rainbow:{need:1,die:RB,pip:"#2b2326",frame:"linear-gradient(120deg,#8f99a6,#e8edf2,#9aa3b1,#d5dbe3)",felt:RB,tile:"",num:"#2b2326"},
+pop:{need:3,die:"#dc5fa8",pip:"#2b2326",frame:"linear-gradient(135deg,#c9a7ee,#f4a8d0,#a9d8ee)",felt:"#f8e58c",tile:"#5d3b64",num:"#72eef0"},
+design:{need:5,die:"#7d8450",pip:"#fff",frame:"#c39a6b",felt:"#f4e9d2",tile:"#fffaf0",num:"#666d38"}};
+let save={best:0,bestBoxes:0,maxBoxes:0,unlocked:[],theme:"classic",music:40,sfx:60};
+try{Object.assign(save,JSON.parse(localStorage.getItem("ctb"))||{})}catch(e){}
+const store=()=>{try{localStorage.setItem("ctb",JSON.stringify(save))}catch(e){}};
+
+/* Audio: add a URL (or data URI) to FILES to replace a synth sound */
+const Sound={FILES:{},ctx:null,
+init(){if(this.ctx){this.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ this.ctx=new C();this.m=this.ctx.createGain();this.s=this.ctx.createGain();
+ const lp=this.ctx.createBiquadFilter();lp.frequency.value=1400;this.m.connect(lp).connect(this.ctx.destination);this.s.connect(this.ctx.destination);this.volume();
+ if(this.FILES.music){const a=new Audio(this.FILES.music);a.loop=true;this.ctx.createMediaElementSource(a).connect(this.m);a.play();return}
+ let i=0;const chords=[[130.8,196,246.9,329.6],[110,164.8,196,261.6],[87.3,174.6,220,329.6],[98,146.8,220,246.9]],pent=[523,587,659,784,880];
+ const bar=()=>{if(this.ctx.state!=="running")return;chords[i++%4].forEach(f=>this.tone(f,0,4.6,.07,"triangle",this.m,1.2));[.5,2,3].forEach(t=>Math.random()<.6&&this.tone(pent[Math.random()*5|0],t,1.4,.04,"sine",this.m))};
+ setTimeout(bar,100);setInterval(bar,4000)},
+volume(){if(this.ctx){this.m.gain.value=save.music/100;this.s.gain.value=save.sfx/100}},
+tone(f,at,len,vol,type="sine",out=this.s,att=.02){const t=this.ctx.currentTime+at,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len)},
+play(n){if(!this.ctx)return;if(this.FILES[n]){const a=new Audio(this.FILES[n]);a.volume=save.sfx/100;a.play();return}
+ if(n==="dice")for(let i=0;i<6;i++)this.tone(180+Math.random()*260,i*.07,.07,.18,"triangle",this.s,.004);
+ if(n==="tile"){this.tone(220,0,.18,.3);this.tone(147,.07,.22,.25)}
+ if(n==="box")[523,659,784,1047].forEach((f,i)=>this.tone(f,i*.13,.7,.18,"triangle"));
+ if(n==="over")[392,330,262,196].forEach((f,i)=>this.tone(f,i*.22,.8,.18))}};
+
+let screen="menu",run=null;
+const app=document.getElementById("app");
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const canMake=(n,tiles)=>{const s=new Set([0]);tiles.forEach(t=>[...s].forEach(v=>s.add(v+t)));return n>0&&s.has(n)};
+const oneOK=()=>![7,8,9].some(n=>run.open.includes(n));
+const fresh=()=>({open:[1,2,3,4,5,6,7,8,9,10,11,12],dice:[1,1],count:2,sel:[],target:null,phase:"roll",cur:0});
+const newRun=()=>run={boxes:0,total:0,gained:[],...fresh()};
+
+function roll(){const r=run;if(r.phase!=="roll")return;r.phase="rolling";r.sel=[];r.target=null;Sound.play("dice");
+ r.dice=Array.from({length:r.count},()=>1+Math.random()*6|0);render();
+ setTimeout(()=>{if(r!==run)return;r.phase="pick";r.target=sum(r.dice);
+  if(!canMake(r.target,r.open)){r.phase="ending";Sound.play("over");setTimeout(()=>{r.phase="over";render()},1500)}
+  render()},600)}
+function shut(){const r=run;if(r.phase!=="pick"||sum(r.sel)!==r.target)return;
+ const pts=sum(r.sel);r.open=r.open.filter(n=>!r.sel.includes(n));r.total+=pts;r.cur+=pts;r.sel=[];r.target=null;Sound.play("tile");
+ r.phase="roll";if(r.count===1&&!oneOK())r.count=2;
+ if(!r.open.length){r.boxes++;r.phase="chained";Sound.play("box");
+  for(const[k,t]of Object.entries(THEMES))if(t.need&&r.boxes>=t.need&&!save.unlocked.includes(k)){save.unlocked.push(k);r.gained.push(k)}
+  setTimeout(()=>{Object.assign(r,fresh());render()},2000)}
+ if(r.total>save.best){save.best=r.total;save.bestBoxes=r.boxes}
+ else if(r.total===save.best)save.bestBoxes=Math.max(save.bestBoxes,r.boxes);
+ save.maxBoxes=Math.max(save.maxBoxes,r.boxes);store();render()}
+
+const btn=(label,act,off,cls="")=>`<button data-a="${act}" class="${cls}" ${off?"disabled":""}>${label}</button>`;
+const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=n=>`<div class="die" role="img" aria-label="${T.die.replace("{n}",n)}">${[...Array(9)].map((_,i)=>`<i class="${PIPS[n].includes(i)?"p":""}"></i>`).join("")}</div>`;
+const vars=k=>{const t=THEMES[k];return`--die:${t.die};--pip:${t.pip};--frame:${t.frame};--felt:${t.felt};--tile:${t.tile};--num:${t.num}`};
+const hue=(k,n)=>k==="rainbow"?`style="background:hsl(${HUES[n-1]} 70% 78%)"`:"";
+const page=(title,body)=>`<h2>${title}</h2>${body}<div class="row">${btn(T.back,"menu")}</div>`;
+
+function game(){const r=run,k=save.theme,pick=r.phase==="pick";
+ let hint=r.phase==="roll"?T.rollHint:r.phase==="rolling"?T.rolling:r.phase==="chained"?T.chained:r.phase!=="pick"?T.over:T.pickHint.replace("{n}",r.target).replace("{s}",sum(r.sel));
+ let h=`<div class="bar"><div>${btn(T.menu,"menu")}<p>${T.box} ${r.boxes+(r.phase==="chained"?0:1)}</p></div><div class="score" aria-label="${T.score}">${r.total}<small>${T.current}: ${r.cur}</small></div></div>
+ <div style="${vars(k)}"><div class="box"><div class="felt"><div class="tiles">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>{const o=r.open.includes(n);return`<button class="tile ${o?"":"shut"} ${r.sel.includes(n)?"sel":""}" ${hue(k,n)} data-a="t:${n}" aria-pressed="${r.sel.includes(n)}" ${o&&pick?"":"disabled"}>${n}</button>`}).join("")}</div></div></div>
+ <div class="dice ${r.phase==="rolling"?"rolling":""}">${r.dice.map(die).join("")}</div></div>
+ <p aria-live="polite">${hint}</p>
+ <div class="row">${btn(T.clear,"clear",!r.sel.length)}${btn(T.shut,"shut",!pick||sum(r.sel)!==r.target,"on")}</div>
+ <div class="row">${btn(T.two,"d:2",r.phase!=="roll",r.count===2?"on":"")}${btn(T.one,"d:1",r.phase!=="roll"||!oneOK(),r.count===1?"on":"")}</div>
+ <div class="row">${btn(T.roll,"roll",r.phase!=="roll","big")}</div>`;
+ if(r.phase==="over")h+=`<div class="over" role="dialog" aria-modal="true"><div class="card"><h2>${T.over}</h2><p>${T.closed}: ${r.boxes}<br>${T.final}: ${r.total}<br>${T.unlocked}: ${r.gained.map(g=>T.names[g]).join(", ")||T.none}</p><div class="col">${btn(T.again,"new")}${btn(T.menu,"menu")}</div></div></div>`;
+ return h}
+
+const views={
+menu:()=>`<h1>${T.title}</h1><div class="row" style="${vars(save.theme)};margin-bottom:28px">${die(5)}${die(3)}</div><div class="col">${run&&run.phase!=="over"?btn(T.cont,"go:game",0,"on"):""}${btn(T.play,"new")}${["styles","records","options","help"].map(s=>btn(T[s],"go:"+s)).join("")}</div>`,
+game,
+styles:()=>page(T.styles,`<div class="sw">${Object.entries(THEMES).map(([k,t])=>{const ok=!t.need||save.unlocked.includes(k);return`<div class="card">${T.names[k]}<div style="${vars(k)}"><div class="box"><div class="felt">${die(5)}<span class="chip" ${hue(k,7)}>7</span></div></div></div>${ok?btn(save.theme===k?T.using:T.use,"th:"+k,save.theme===k):`<p>${T.locked.replace("{n}",t.need)}</p>`}</div>`}).join("")}</div>`),
+records:()=>page(T.records,`<div class="card">${T.best}<h2>${save.best}</h2>${save.bestBoxes} ${T.boxes}</div><div class="card">${T.most}<h2>${save.maxBoxes}</h2></div>`),
+options:()=>page(T.options,["music","sfx"].map(k=>`<div class="card"><label>${T[k]}<input type="range" min="0" max="100" value="${save[k]}" data-v="${k}"></label></div>`).join("")+`<div class="row">${btn(T.styles,"go:styles")}${btn(T.records,"go:records")}</div>`),
+help:()=>page(T.help,T.rules.map(x=>`<div class="card">${x}</div>`).join(""))};
+function render(){app.innerHTML=views[screen]()}
+
+app.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;Sound.init();const[a,v]=b.dataset.a.split(":"),r=run;
+ if(a==="menu")screen="menu";
+ if(a==="go")screen=v;
+ if(a==="new"){newRun();screen="game"}
+ if(a==="roll")return roll();
+ if(a==="shut")return shut();
+ if(a==="clear")r.sel=[];
+ if(a==="d"){r.count=+v;r.dice=r.dice.length===+v?r.dice:Array(+v).fill(1)}
+ if(a==="t"){const n=+v;r.sel=r.sel.includes(n)?r.sel.filter(x=>x!==n):[...r.sel,n];Sound.play("tile")}
+ if(a==="th"){save.theme=v;store()}
+ render()};
+app.oninput=e=>{const k=e.target.dataset.v;if(k){Sound.init();save[k]=+e.target.value;Sound.volume();store()}};
+app.onchange=e=>{if(e.target.dataset.v==="sfx")Sound.play("tile")};
+render();
+</script>
+</body>
+</html>
